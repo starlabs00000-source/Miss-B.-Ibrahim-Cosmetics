@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About — {brand}</title>
+  <meta name="description" content="Our story, where we are, and how to reach us on WhatsApp and TikTok.">
+  <meta name="theme-color" content="#fbf7f2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="about">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" data-brand aria-label="Home"></a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="index.html" data-nav="home">Home</a>
+        <a href="store.html" data-nav="store">Store</a>
+        <a href="about.html" data-nav="about">About</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn tiktok-link" data-tiktok href="#" target="_blank" rel="noopener" aria-label="TikTok" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6Z"/></svg>
+        </a>
+        <button type="button" class="icon-btn" data-open-cart aria-label="Open basket">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-count" data-cart-count hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="about-hero">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <span class="eyebrow">About us</span>
+          <h1 id="about-title">Our story</h1>
+          <div id="about-paragraphs"></div>
+          <p class="about-sign" id="about-sign"></p>
+          <div class="hero-ctas" style="margin-top:20px">
+            <a class="btn btn-primary btn-lg" href="store.html">Visit the store</a>
+          </div>
+        </div>
+        <div class="about-visual" id="about-visual"></div>
+      </div>
+    </section>
+
+    <section class="section featured" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="section-head"><div><h2 id="contact-title">Get in touch</h2><p>The quickest way to reach us is WhatsApp.</p></div></div>
+        <div class="contact-cards" id="contact-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/site.js"></script>
+  <script src="data/products.js"></script>
+  <script src="assets/js/site.js"></script>
+  <script>
+    Shop.ready.then(function (state) {
+      var site = state.site, about = site.about || {}, esc = Shop.esc, clean = Shop.clean, icons = Shop.icons;
+
+      if (clean(about.title)) document.getElementById('about-title').textContent = about.title;
+      var paras = (about.paragraphs || []).filter(clean);
+      if (!paras.length) paras = ['Welcome! We hand-pick every product we sell and pack each order ourselves.'];
+      document.getElementById('about-paragraphs').innerHTML = paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+      if (clean(about.founderName)) document.getElementById('about-sign').textContent = '— ' + about.founderName;
+
+      // Portrait/workspace photo if provided in data/site.js, otherwise a product mosaic.
+      var visual = document.getElementById('about-visual');
+      var aboutBanner = clean((site.banners && site.banners.about) || '') || clean(about.image || '');
+      if (aboutBanner) {
+        visual.innerHTML = '<img src="' + esc(aboutBanner) + '" alt="' + esc(clean(about.founderName) || 'Our workspace') + '" width="800" height="800">';
+      } else {
+        visual.innerHTML = '<div class="mosaic">' + state.products.slice(0, 9).map(function (p) {
+          return '<img src="' + esc(p.image) + '" alt="" loading="lazy" width="800" height="800">';
+        }).join('') + '</div>';
+      }
+
+      var cards = [];
+      var wa = Shop.waLink('Hello! I have a question about your products.');
+      if (wa) cards.push('<a class="contact-card" href="' + esc(wa) + '" target="_blank" rel="noopener">' + icons.whatsapp + '<span><strong>WhatsApp</strong></span></a>');
+      if (clean(site.tiktokUrl)) cards.push('<a class="contact-card" href="' + esc(site.tiktokUrl) + '" target="_blank" rel="noopener">' + icons.tiktok + '<span><strong>TikTok</strong></span></a>');
+      if (clean(site.contactEmail)) cards.push('<a class="contact-card" href="mailto:' + esc(site.contactEmail) + '">' + icons.mail + '<span><strong>Email</strong></span></a>');
+      if (clean(site.location)) cards.push('<div class="contact-card">' + icons.pin + '<span><small>Location</small><strong>' + esc(site.location) + '</strong></span></div>');
+      document.getElementById('contact-cards').innerHTML = cards.join('');
+    });
+  </script>
+</body>
+</html>

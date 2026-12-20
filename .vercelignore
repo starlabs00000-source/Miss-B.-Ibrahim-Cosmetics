@@ -1,0 +1,5 @@
+# Docs and examples stay in GitHub but are not published on the website.
+README.md
+VERCEL_SETUP.md
+PRODUCT_AUDIT.md
+.env.example

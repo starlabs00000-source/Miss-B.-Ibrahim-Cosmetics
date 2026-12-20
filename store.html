@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Store — {brand}</title>
+  <meta name="description" content="Shop face care, body lotions, body oils, shower gels, sun care and sets.">
+  <meta name="theme-color" content="#fbf7f2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="store">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" data-brand aria-label="Home"></a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="index.html" data-nav="home">Home</a>
+        <a href="store.html" data-nav="store">Store</a>
+        <a href="about.html" data-nav="about">About</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn tiktok-link" data-tiktok href="#" target="_blank" rel="noopener" aria-label="TikTok" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6Z"/></svg>
+        </a>
+        <button type="button" class="icon-btn" data-open-cart aria-label="Open basket">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-count" data-cart-count hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="store-hero store-banner" id="store-banner">
+      <div class="container">
+        <h1>The Store</h1>
+        <p>Face care, body lotions, oils, shower gels and sets. Tap <strong>Read more</strong> on any product for full details and ingredients.</p>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="container toolbar-inner">
+        <label class="visually-hidden" for="search">Search products</label>
+        <input class="search" id="search" type="search" placeholder="Search products or ingredients" autocomplete="off">
+        <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+      </div>
+    </div>
+
+    <section class="container" style="padding-bottom:56px" aria-label="Products">
+      <p class="result-count" id="result-count" aria-live="polite"></p>
+      <div class="product-grid" id="store-grid"></div>
+      <div class="empty-state" id="empty" hidden>
+        <p><strong>No products match.</strong></p>
+        <button type="button" class="btn btn-outline" id="clear-filters">Show all products</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/site.js"></script>
+  <script src="data/products.js"></script>
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/cards.js"></script>
+  <script>
+    Shop.ready.then(function (state) {
+      var esc = Shop.esc;
+      var banner = state.site.banners && Shop.clean(state.site.banners.store);
+      if (banner) document.getElementById('store-banner').style.setProperty('--banner-img', 'url("' + new URL(banner, location.href).href + '")');
+      var grid = document.getElementById('store-grid');
+      var search = document.getElementById('search');
+      var chips = document.getElementById('chips');
+      var countEl = document.getElementById('result-count');
+      var empty = document.getElementById('empty');
+      var active = 'All';
+
+      // Render every card once; filtering only hides/shows them so expanded state is kept.
+      grid.innerHTML = state.products.map(ShopCards.storeCard).join('');
+      ShopCards.wireToggles(grid);
+      var cards = Array.prototype.slice.call(grid.children);
+      var hay = state.products.map(function (p) {
+        return [p.name, p.category, p.description, (p.details || []).join(' '), p.ingredients, p.size].join(' ').toLowerCase();
+      });
+
+      var cats = ['All'];
+      state.products.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
+      chips.innerHTML = cats.map(function (c) {
+        return '<button type="button" class="chip" aria-pressed="' + (c === active) + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+      }).join('');
+
+      function apply() {
+        var q = search.value.trim().toLowerCase();
+        var terms = q ? q.split(/\s+/) : [];
+        var shown = 0;
+        state.products.forEach(function (p, i) {
+          var ok = (active === 'All' || p.category === active) && terms.every(function (t) { return hay[i].indexOf(t) >= 0; });
+          cards[i].hidden = !ok;
+          if (ok) shown++;
+        });
+        countEl.textContent = shown + (shown === 1 ? ' product' : ' products');
+        empty.hidden = shown !== 0;
+      }
+
+      chips.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-cat]'); if (!b) return;
+        active = b.getAttribute('data-cat');
+        chips.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); });
+        apply();
+      });
+      search.addEventListener('input', apply);
+      document.getElementById('clear-filters').addEventListener('click', function () {
+        search.value = ''; active = 'All';
+        chips.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-cat') === 'All')); });
+        apply();
+      });
+      apply();
+
+      // store.html#slug (from the home page) opens that product.
+      function openFromHash() {
+        var slug = decodeURIComponent(location.hash.slice(1));
+        if (!slug) return;
+        var card = grid.querySelector('.card[data-slug="' + slug.replace(/"/g, '') + '"]');
+        if (!card) return;
+        card.hidden = false;
+        card.classList.add('is-expanded');
+        card.querySelectorAll('[data-toggle]').forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
+        setTimeout(function () { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50);
+      }
+      openFromHash();
+      window.addEventListener('hashchange', openFromHash);
+    });
+  </script>
+</body>
+</html>

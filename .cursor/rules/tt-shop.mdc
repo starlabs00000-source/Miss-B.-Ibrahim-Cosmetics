@@ -1,0 +1,56 @@
+---
+description: tt-shop project context — architecture, checkout, launch blockers, compliance
+alwaysApply: true
+---
+
+# tt-shop
+
+Static UK cosmetics shop for **Miss B. Ibrahim Cosmetics**: 3 HTML pages + one Vercel serverless function. No database, login, or email. Currency GBP. Fonts: Fraunces + Inter. Theme: cream/plum/gold.
+
+Contact UI shows icon + label only (WhatsApp / TikTok / Email) — never the number, handle, or address. TikTok URL and contact email are still `[EDIT]` until the client provides them; they appear in footer/about only once filled. WhatsApp links still use `whatsappNumber` (`447903059716`).
+
+## Files
+
+- `/` `index.html` — hero, bestsellers (up to 6 `featured`), footer
+- `/store` `store.html` — catalogue, search, category chips, in-place Read more (~5 words)
+- `/about` `about.html` — story + contact
+- `data/site.js` — `window.SHOP_SITE` brand copy (`[EDIT]` placeholders hidden by `Shop.clean`)
+- `data/products.js` — `window.SHOP_PRODUCTS` 48 products; `price: null` = not buyable
+- `assets/js/site.js` — chrome, basket, checkout
+- `assets/js/cards.js` — `ShopCards.storeCard` / `featuredCard`
+- `api/bank-details.js` — GET only; bank details from env; `Cache-Control: no-store`
+- `vercel.json` — `cleanUrls`, security headers
+- Photos: `assets/products/<slug>.jpg` (800×800); store banner `assets/banners/store-banner.jpg`
+
+Data is plain `<script>` files so the site works from disk except the Pay step (needs `vercel dev` or hosting).
+
+## Checkout (client-only; no order API)
+
+Basket → Details → Pay → Send WhatsApp.
+
+- Cart: `localStorage` `shop_cart_v1` (max qty 20)
+- Customer: `sessionStorage` `shop_customer_v1`
+- Order: `sessionStorage` `shop_order_v1` — code `ORD-XXXX` (no 0/O/1/I/L)
+- Pay fetches `/api/bank-details`; customer types transfer ref; WhatsApp prefilled with items, total, address, ref. Copy-details fallback.
+- Prices in the WhatsApp message are client-side — owner must check bank + price list before posting.
+- Delivery is agreed on WhatsApp, not calculated in the basket.
+
+Env (Vercel / `.env.local`, never commit): `UK_BANK_NAME`, `UK_BANK_ACCOUNT_NAME`, `UK_BANK_SORT_CODE`, `UK_BANK_ACCOUNT_NUMBER`, optional `UK_BANK_IBAN`, `WHATSAPP_NUMBER` (digits only, currently `447903059716`). Display WhatsApp is already set in `data/site.js`. Missing bank env → 503.
+
+## Launch still needed
+
+1. Set numeric `price` on products (all `null` now).
+2. Replace every `[EDIT]` in `data/site.js`.
+3. Set Vercel env vars; keep repo private.
+
+## Compliance (do not reverse)
+
+Left out as UK prescription/banned: Tenovate Gel, Naomi Triple Action, H20 Jours Naturel Gel, Adaferin, Ketoral, Glossy HQ Cream (hydroquinone). Do not add them. Do not invent ingredients or benefits not in source docs. Soften “whitening/lightening” claims in descriptions to brightening/even tone; keep pack names as printed. `white-now-clarifying-oil` contains retinol — UK body-product limit 0.05%.
+
+## Conventions
+
+- Vanilla JS, no bundler. Escape user/product strings with `Shop.esc`.
+- Edit copy/prices in `data/*.js`, not HTML.
+- `featured: true` on home; `inStock: false` hides Add.
+- Hash `store.html#slug` expands that card.
+- Verify UI in the browser when changing layout, checkout, or rendered product data.

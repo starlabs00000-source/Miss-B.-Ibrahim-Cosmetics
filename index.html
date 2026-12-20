@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{brand} — Skincare & body care</title>
+  <meta name="description" content="Hand-picked skincare and body care. Order online, pay by UK bank transfer and confirm on WhatsApp.">
+  <meta name="theme-color" content="#fbf7f2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" data-brand aria-label="Home"></a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="index.html" data-nav="home">Home</a>
+        <a href="store.html" data-nav="store">Store</a>
+        <a href="about.html" data-nav="about">About</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn tiktok-link" data-tiktok href="#" target="_blank" rel="noopener" aria-label="TikTok" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6Z"/></svg>
+        </a>
+        <button type="button" class="icon-btn" data-open-cart aria-label="Open basket">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-count" data-cart-count hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Section 1: Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow" id="hero-eyebrow">Skincare &amp; body care</span>
+          <h1 id="hero-title">Glowing skin, chosen with care</h1>
+          <p class="hero-story" id="hero-story"></p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary btn-lg" href="store.html">Shop Now</a>
+            <a class="btn btn-outline btn-lg" href="about.html">Read Our Story</a>
+          </div>
+          <div class="hero-trust">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Pay by UK bank transfer</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Order confirmed on WhatsApp</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-collage" id="hero-collage"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Featured bestsellers -->
+    <section class="section featured" aria-labelledby="featured-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="featured-title">Bestsellers</h2>
+            <p>Customer favourites, hand-picked for you.</p>
+          </div>
+          <a class="btn btn-outline" href="store.html">See the full store</a>
+        </div>
+        <div class="product-grid" id="featured-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Section 3: Footer -->
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data/site.js"></script>
+  <script src="data/products.js"></script>
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/cards.js"></script>
+  <script>
+    Shop.ready.then(function (state) {
+      var site = state.site, esc = Shop.esc, clean = Shop.clean;
+      if (clean(site.heroHeadline)) document.getElementById('hero-title').textContent = site.heroHeadline;
+      document.getElementById('hero-story').textContent = clean(site.heroStory) || 'Trusted skincare and body care, packed by hand and delivered to your door.';
+      if (clean(site.location)) document.getElementById('hero-eyebrow').textContent = 'Skincare & body care · ' + site.location;
+
+      var featured = state.products.filter(function (p) { return p.featured; }).slice(0, 6);
+      if (featured.length < 4) featured = featured.concat(state.products.filter(function (p) { return !p.featured; })).slice(0, 6);
+
+      // Hero banner: your own image from data/site.js (banners.home) if set, otherwise a product collage.
+      var homeBanner = site.banners && clean(site.banners.home);
+      if (homeBanner) {
+        var hc = document.getElementById('hero-collage');
+        hc.className = 'home-banner';
+        hc.innerHTML = '<img src="' + esc(homeBanner) + '" alt="' + esc(clean(site.brandName) || 'Our shop') + '" fetchpriority="high">';
+        document.getElementById('featured-grid').innerHTML = featured.map(ShopCards.featuredCard).join('');
+        return;
+      }
+      var collage = featured.slice(0, 3);
+      document.getElementById('hero-collage').innerHTML = collage.map(function (p, i) {
+        return '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' width="800" height="800">';
+      }).join('');
+
+      document.getElementById('featured-grid').innerHTML = featured.map(ShopCards.featuredCard).join('');
+    });
+  </script>
+</body>
+</html>
